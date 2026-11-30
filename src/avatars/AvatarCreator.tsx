@@ -1,7 +1,7 @@
-import { useId, useState } from 'react';
-import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { useState } from 'react';
+import { FiChevronLeft, FiChevronRight, FiShuffle } from 'react-icons/fi';
 import AvatarPortrait from './AvatarPortrait';
-import { avatarOptionLabel, cycleAvatar, palettes } from './catalog';
+import { avatarOptionLabel, cycleAvatar, palettes, randomizeAvatar } from './catalog';
 import type { AvatarConfig, AvatarSetting } from './protocol';
 import './AvatarCreator.css';
 
@@ -39,13 +39,23 @@ function swatchColor(avatar: AvatarConfig, setting: AvatarSetting) {
 }
 
 export default function AvatarCreator({ avatar, nickname, disabled, onChange }: AvatarCreatorProps) {
-  const headingId = useId();
   const [group, setGroup] = useState(0);
 
   return (
-    <section className="avatar-creator" aria-labelledby={headingId}>
-      <div className="avatar-creator-heading" id={headingId}>Avatar</div>
-      <AvatarPortrait avatar={avatar} nickname={nickname} preview />
+    <section className="avatar-creator" aria-label="Avatar creator">
+      <div className="avatar-creator-preview">
+        <AvatarPortrait avatar={avatar} nickname={nickname} preview />
+        <button
+          className="avatar-creator-randomize"
+          type="button"
+          aria-label="Randomize avatar"
+          title="Randomize avatar"
+          disabled={disabled}
+          onClick={() => onChange(randomizeAvatar(avatar))}
+        >
+          <FiShuffle aria-hidden="true" />
+        </button>
+      </div>
 
       <div className="avatar-creator-groups" role="group" aria-label="Avatar categories">
         {groups.map(({ label }, index) => (

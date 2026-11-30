@@ -1,6 +1,6 @@
 import { propProfiles } from './propCatalog';
 import type { Point, Rectangle } from './propCatalog';
-import { avatarOptions } from './protocol';
+import { avatarOptions, avatarSettings } from './protocol';
 import type { AvatarConfig, AvatarSetting } from './protocol';
 
 type Color = { label: string; rgb: readonly [number, number, number] };
@@ -129,4 +129,26 @@ export function cycleAvatar(avatar: AvatarConfig, setting: AvatarSetting, direct
   const current = options.indexOf(avatar[setting]);
   const next = (current + direction + options.length) % options.length;
   return { ...avatar, [setting]: options[next] };
+}
+
+function randomOption<Option>(options: readonly Option[]): Option {
+  return options[Math.floor(Math.random() * options.length)];
+}
+
+export function randomizeAvatar(avatar: AvatarConfig): AvatarConfig {
+  const next: AvatarConfig = {
+    version: avatar.version,
+    hair: randomOption(avatarOptions.hair),
+    hairColor: randomOption(avatarOptions.hairColor),
+    skin: randomOption(avatarOptions.skin),
+    eyes: randomOption(avatarOptions.eyes),
+    expression: randomOption(avatarOptions.expression),
+    prop: randomOption(avatarOptions.prop),
+  };
+
+  // A repeat roll, including a bald avatar with a different hair color, should still change the look.
+  const changed = avatarSettings.some(setting =>
+    next[setting] !== avatar[setting] && (setting !== 'hairColor' || next.hair !== 'none'),
+  );
+  return changed ? next : cycleAvatar(next, 'skin', 1);
 }

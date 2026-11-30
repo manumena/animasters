@@ -7,6 +7,8 @@ import type { AvatarConfig } from './protocol';
 import { cleanSprite, context2d, loadImage, newCanvas } from './sprites';
 
 const stageSize = 512;
+// The creator frames the full catalog, from the tallest hair at y=10 to the scarf at y=454.
+const previewFrame = { size: 448, top: 8 };
 const hairImages = [...new Set(Object.values(hairStyles).map(hair => hair.image))];
 const bodyImages = ['blank3d', ...hairImages] as const;
 const propImages = [...new Set(Object.values(propProfiles).map(profile => profile.image))];
@@ -21,6 +23,35 @@ interface PropLayers {
 interface HairLayers {
   front: Path2D;
   rear: Path2D;
+}
+
+type TailDirection = 1 | -1;
+
+// The paths and tie anchors use the calibrated 512 px avatar stage.
+function twinTailOutline(direction: TailDirection): Path2D {
+  const center = stageSize / 2;
+  const mirror = (x: number) => center + (x - center) * direction;
+  const outline = new Path2D();
+  outline.moveTo(mirror(79), 76);
+  outline.lineTo(mirror(195), 76);
+  outline.bezierCurveTo(mirror(193), 108, mirror(154), 129, mirror(151), 155);
+  outline.bezierCurveTo(mirror(142), 185, mirror(153), 204, mirror(167), 226);
+  outline.lineTo(mirror(180), 383);
+  outline.lineTo(mirror(79), 383);
+  outline.closePath();
+  return outline;
+}
+
+function makeTwinTailHatLayers() {
+  const left = twinTailOutline(1);
+  const right = twinTailOutline(-1);
+
+  // The fringe uses the complement of the two tails so it stays at its original anchor.
+  const crown = new Path2D();
+  crown.rect(0, 0, stageSize, stageSize);
+  crown.addPath(left);
+  crown.addPath(right);
+  return { left, right, crown };
 }
 
 function makeHairLayers(hair: HairStyle): HairLayers | undefined {
@@ -173,7 +204,14 @@ async function loadArtwork() {
     Object.entries(hairStyles).map(([id, hair]) => [id, makeHairLayers(hair)]),
   ) as Record<HairId, HairLayers | undefined>;
 
-  return { sprites, features, props, hairLayers, tintedSprites: new Map<string, HTMLCanvasElement>() };
+  return {
+    sprites,
+    features,
+    props,
+    hairLayers,
+    twinTailHatLayers: makeTwinTailHatLayers(),
+    tintedSprites: new Map<string, HTMLCanvasElement>(),
+  };
 }
 
 type Artwork = Awaited<ReturnType<typeof loadArtwork>>;
@@ -194,11 +232,63 @@ function recolor<Kind extends 'skin' | 'hairColor'>(
   return colored;
 }
 
+function brimHeight(prop: PropProfile): number {
+  const [, top, , height] = prop.rectangle;
+  const { points } = prop.curves[0];
+  return top + height * points[Math.floor(points.length / 2)][1];
+}
+
+function drawLowerTail(
+  context: CanvasRenderingContext2D, sprite: HTMLCanvasElement, outline: Path2D, direction: TailDirection,
+) {
+  const center = stageSize / 2;
+  const originalTieX = center + (163 - center) * direction;
+  const loweredTieX = center + (143 - center) * direction;
+
+  context.save();
+  context.translate(loweredTieX, 268);
+  context.scale(0.66, 0.62);
+  context.translate(-originalTieX, -130);
+  context.clip(outline, 'evenodd');
+  context.drawImage(sprite, ...hairStyles['twin-tails'].rectangle);
+  context.restore();
+}
+
+function drawTwinTailsUnderHat(
+  context: CanvasRenderingContext2D, artwork: Artwork, avatar: AvatarConfig,
+  side: 'front' | 'rear', hat: PropProfile,
+) {
+  const sprite = recolor(artwork, 'twin-tails', 'hairColor', avatar.hairColor);
+  const { left, right, crown } = artwork.twinTailHatLayers;
+
+  // The lowered ties and ends go behind the head and shoulders. Only the fringe goes in front.
+  if (side === 'rear') {
+    drawLowerTail(context, sprite, left, 1);
+    drawLowerTail(context, sprite, right, -1);
+    return;
+  }
+
+  const [hatLeft, , hatWidth] = hat.rectangle;
+  const fringeTop = brimHeight(hat) + 1;
+  context.save();
+  context.beginPath();
+  context.rect(hatLeft + hatWidth * 0.10, fringeTop, hatWidth * 0.80, stageSize - fringeTop);
+  context.clip();
+  context.clip(crown, 'evenodd');
+  context.drawImage(sprite, ...hairStyles['twin-tails'].rectangle);
+  context.restore();
+}
+
 function drawHair(
   context: CanvasRenderingContext2D, artwork: Artwork, avatar: AvatarConfig,
   side: 'front' | 'rear', prop?: PropProfile,
 ) {
   if (avatar.hair === 'none') return;
+
+  if (avatar.hair === 'twin-tails' && prop?.tuckHair) {
+    drawTwinTailsUnderHat(context, artwork, avatar, side, prop);
+    return;
+  }
 
   const hair = hairStyles[avatar.hair];
   const layers = artwork.hairLayers[avatar.hair];
@@ -206,9 +296,7 @@ function drawHair(
 
   context.save();
   if (prop?.tuckHair) {
-    const [, top, , height] = prop.rectangle;
-    const points = prop.curves[0].points;
-    const fringe = top + height * points[Math.floor(points.length / 2)][1];
+    const fringe = brimHeight(prop);
     context.beginPath();
     context.rect(0, fringe, stageSize, stageSize - fringe);
     context.clip();
@@ -236,16 +324,20 @@ export function loadAvatarArtwork() {
   return artworkPromise;
 }
 
-export function drawAvatar(portrait: HTMLCanvasElement, artwork: Artwork, avatar: AvatarConfig) {
+export function drawAvatar(portrait: HTMLCanvasElement, artwork: Artwork, avatar: AvatarConfig, preview = false) {
   const context = context2d(portrait);
   const prop = avatar.prop === 'none' ? undefined : artwork.props[avatar.prop];
   const propProfile = avatar.prop === 'none' ? undefined : propProfiles[avatar.prop];
   const eyes = avatarOptions.eyes.indexOf(avatar.eyes);
   const expression = avatarOptions.expression.indexOf(avatar.expression);
+  const frameSize = preview ? previewFrame.size : stageSize;
+  const frameTop = preview ? previewFrame.top : 0;
+  const frameLeft = (stageSize - frameSize) / 2;
 
   context.clearRect(0, 0, portrait.width, portrait.height);
   context.save();
-  context.scale(portrait.width / stageSize, portrait.height / stageSize);
+  context.scale(portrait.width / frameSize, portrait.height / frameSize);
+  context.translate(-frameLeft, -frameTop);
   drawHair(context, artwork, avatar, 'rear', propProfile);
   if (prop) drawProp(context, prop, 'rear');
   context.drawImage(recolor(artwork, 'blank3d', 'skin', avatar.skin), 136, 110, 240, 336);

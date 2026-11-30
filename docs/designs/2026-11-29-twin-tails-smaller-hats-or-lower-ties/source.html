@@ -1,0 +1,58 @@
+<div id="twin-tails-two-fits" class="viz-carousel viz-dotted-background" aria-label="Two fits for Twin tails and hats">
+  <section class="hat-fit-grid" data-variant="Smaller hats" aria-label="Smaller hats" data-small-hats></section>
+  <section class="hat-fit-grid" data-variant="Lower ties" aria-label="Lower ties" data-lower-ties hidden></section>
+
+  <template data-hat-card>
+    <figure class="hat-fit-card">
+      <canvas width="448" height="448" role="img"></canvas>
+      <figcaption></figcaption>
+    </figure>
+  </template>
+</div>
+
+<style>
+  #twin-tails-two-fits .hat-fit-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px 12px;
+  }
+
+  #twin-tails-two-fits .hat-fit-card {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-width: 0;
+    margin: 0;
+    padding: 8px;
+    border: 1px solid #354950;
+    border-radius: 16px;
+    background: #172934;
+    color: #f2f7f4;
+    font: 600 13px/1.25 system-ui, sans-serif;
+    text-align: center;
+  }
+
+  #twin-tails-two-fits canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 11px;
+    background: radial-gradient(ellipse at 50% 38%, #42656a, #243f4b 70%, #1d303c);
+  }
+
+  #twin-tails-two-fits figcaption {
+    align-content: center;
+    min-height: 34px;
+    padding: 7px 2px 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 560px) {
+    #twin-tails-two-fits .hat-fit-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+  }
+</style>
+
+<!-- Avatar sketch bundle -->

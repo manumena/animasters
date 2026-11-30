@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Rooms from './Rooms';
-import { defaultAvatar, saveAvatar } from '../avatars/preferences';
+import { defaultAvatar, loadSavedAvatar, saveAvatar } from '../avatars/preferences';
 import { enterRoom, savedSession, watchRoom } from '../rooms/client';
 
 vi.mock('../rooms/client', async importOriginal => ({
@@ -54,6 +54,33 @@ it('creates a room with the grouped avatar choices and displays its shareable co
   expect(enterRoom).toHaveBeenCalledWith('Manu', undefined, { ...defaultAvatar, hair: 'bob', prop: 'straw' });
   expect(screen.getByText('A7B2')).toBeVisible();
   expect(screen.getByText(/Manu \(you\) · Host/)).toBeVisible();
+});
+
+it('saves a shuffled avatar and uses it when creating the room', async () => {
+  const user = setup();
+  await user.type(screen.getByLabelText(/Nickname/), 'Manu');
+  vi.spyOn(Math, 'random').mockReturnValue(0.75);
+
+  const shuffle = screen.getByRole('button', { name: 'Randomize avatar' });
+  await user.click(shuffle);
+  const shuffled = {
+    version: 1,
+    hair: 'high-ponytail',
+    hairColor: 'blue',
+    skin: 'lilac',
+    eyes: 'almond',
+    expression: 'sleepy',
+    prop: 'dragon-ball-scouter',
+  };
+
+  expect(screen.getByText('High ponytail')).toBeVisible();
+  expect(loadSavedAvatar()).toEqual(shuffled);
+  expect(enterRoom).not.toHaveBeenCalled();
+
+  await user.click(shuffle);
+  expect(screen.getByText('Rose pink')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Create my room' }));
+  expect(enterRoom).toHaveBeenCalledWith('Manu', undefined, { ...shuffled, skin: 'rose' });
 });
 
 it.each([

@@ -14,7 +14,7 @@ export default function AvatarPortrait({
   avatar,
   nickname = '',
   preview = false,
-  resolution = preview ? 320 : 96,
+  resolution = preview ? 432 : 96,
 }: AvatarPortraitProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [drawn, setDrawn] = useState(false);
@@ -36,7 +36,7 @@ export default function AvatarPortrait({
         const artwork = await loadAvatarArtwork();
         if (!active) return;
 
-        drawAvatar(canvas, artwork, config);
+        drawAvatar(canvas, artwork, config, preview);
         setDrawn(true);
       })
       .catch(() => {
@@ -46,7 +46,7 @@ export default function AvatarPortrait({
     return () => {
       active = false;
     };
-  }, [look, resolution]);
+  }, [look, preview, resolution]);
 
   const showCanvas = Boolean(look) && drawn;
   const initial = Array.from(nickname.trim())[0];

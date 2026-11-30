@@ -1,0 +1,202 @@
+<div id="avatar-creator-spotlight-sketch" class="viz-dotted-background" aria-label="Spotlight avatar creator">
+  <div class="avatar-sketch-card" data-size="248" data-fit-portrait aria-label="Spotlight preview"></div>
+
+  <template data-card>
+    <div class="avatar-sketch-portrait">
+      <canvas width="512" height="432" role="img" aria-label="Avatar preview"></canvas>
+      <button type="button" class="avatar-sketch-randomize" aria-label="Randomize avatar" data-tooltip="Randomize avatar">
+        <i data-lucide="shuffle" aria-hidden="true"></i>
+        <span class="avatar-sketch-shuffle-fallback" aria-hidden="true">⤨</span>
+      </button>
+    </div>
+    <div class="avatar-sketch-editor">
+      <div class="avatar-sketch-groups" role="group" aria-label="Avatar categories">
+        <button type="button" data-group="0" aria-pressed="true">Hair &amp; skin</button>
+        <button type="button" data-group="1" aria-pressed="false">Face &amp; prop</button>
+      </div>
+      <div class="avatar-sketch-traits"></div>
+    </div>
+    <span class="avatar-sketch-status" role="status"></span>
+  </template>
+
+  <template data-trait>
+    <div class="avatar-sketch-trait">
+      <button type="button" data-direction="-1"><span aria-hidden="true">‹</span></button>
+      <div class="avatar-sketch-value" aria-live="polite" aria-atomic="true">
+        <span data-label></span>
+        <strong><i data-swatch aria-hidden="true" hidden></i><span data-value></span></strong>
+      </div>
+      <button type="button" data-direction="1"><span aria-hidden="true">›</span></button>
+    </div>
+  </template>
+</div>
+
+<style>
+  #avatar-creator-spotlight-sketch {
+    display: grid;
+    justify-items: center;
+    padding: 18px 10px;
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-card {
+    --card-ink: #f2f7f4;
+    --card-muted: #b0c1c5;
+    --card-line: #354950;
+    --card-accent: #9ae1d0;
+    container-type: inline-size;
+    display: grid;
+    gap: 10px;
+    box-sizing: border-box;
+    width: min(100%, 366px);
+    padding: 12px;
+    border: 1px solid var(--card-line);
+    border-radius: 16px;
+    background: #172934;
+    color: var(--card-ink);
+    font: 700 13px/1.25 system-ui, sans-serif;
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-portrait {
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-width: 0;
+    height: min(var(--portrait-size), 78cqi);
+    overflow: hidden;
+    border: 1px solid var(--card-line);
+    border-radius: 20px;
+    background: radial-gradient(ellipse at 50% 38%, #3d6264, #243f4b 58%, #1d303c 88%);
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-portrait canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    /* Give the floating control breathing room beside the portrait on narrow cards. */
+    transform: translateX(clamp(-16px, calc((100cqi - 290px) / 4), 0px));
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-card button {
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 4px;
+    border: 1px solid var(--card-line);
+    border-radius: 9px;
+    background: #223845;
+    color: var(--card-ink);
+    font: inherit;
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-card button:hover {
+    border-color: var(--card-accent);
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-card button:focus-visible {
+    outline: 2px solid var(--card-accent);
+    outline-offset: 2px;
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-card button[aria-pressed='true'] {
+    border-color: var(--card-accent);
+    background: #30474c;
+    color: var(--card-accent);
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-card .avatar-sketch-randomize {
+    position: absolute;
+    inset: auto 9px 9px auto;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-color: #55706f;
+    border-radius: 50%;
+    background: #30474c;
+    color: var(--card-accent);
+    box-shadow: 0 3px 12px #101d28b0;
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-randomize svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-shuffle-fallback {
+    font-size: 25px;
+    line-height: 1;
+  }
+
+  #avatar-creator-spotlight-sketch svg + .avatar-sketch-shuffle-fallback {
+    display: none;
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-editor,
+  #avatar-creator-spotlight-sketch .avatar-sketch-groups,
+  #avatar-creator-spotlight-sketch .avatar-sketch-traits {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-editor {
+    gap: 9px;
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-trait {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 3px;
+    border: 1px solid var(--card-line);
+    border-radius: 10px;
+    background: #192e39;
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-trait button {
+    padding: 0;
+    color: var(--card-accent);
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-value {
+    display: grid;
+    gap: 2px;
+    padding: 4px 0;
+    text-align: center;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  #avatar-creator-spotlight-sketch [data-label] {
+    color: var(--card-muted);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  #avatar-creator-spotlight-sketch [data-swatch]:not([hidden]) {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    margin-right: 4px;
+    border: 1px solid var(--card-muted);
+    border-radius: 50%;
+  }
+
+  #avatar-creator-spotlight-sketch .avatar-sketch-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+</style>
+
+<!-- Avatar sketch bundle -->

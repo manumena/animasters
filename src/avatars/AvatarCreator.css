@@ -1,4 +1,5 @@
 .avatar-creator {
+  container-type: inline-size;
   display: grid;
   justify-items: center;
   gap: 10px;
@@ -10,10 +11,10 @@
   color: var(--home-text);
 }
 
-.avatar-creator-heading {
-  justify-self: start;
-  font-size: 0.875rem;
-  font-weight: 700;
+.avatar-creator-preview {
+  position: relative;
+  width: 100%;
+  height: min(248px, 78cqi);
 }
 
 .avatar-creator-groups,
@@ -60,6 +61,20 @@
 .avatar-creator button:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+.avatar-creator .avatar-creator-randomize {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 44px;
+  height: 44px;
+  border-color: #55706f;
+  border-radius: 50%;
+  background: #30474c;
+  color: var(--home-accent);
+  font-size: 1.1875rem;
+  box-shadow: 0 3px 12px #101d28b0;
 }
 
 .avatar-creator-row {
