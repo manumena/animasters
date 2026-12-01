@@ -86,6 +86,8 @@ it('saves a shuffled avatar and uses it when creating the room', async () => {
 
   await user.click(shuffle);
   expect(screen.getByText('Rose pink')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Face & prop' }));
+  expect(screen.getByText('Unimpressed')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Create my room' }));
   expect(enterRoom).toHaveBeenCalledWith('Manu', undefined, { ...shuffled, skin: 'rose' });
 });

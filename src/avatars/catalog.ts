@@ -111,7 +111,7 @@ const expressionLabels: Record<AvatarConfig['expression'], string> = {
   neutral: 'Neutral',
   laugh: 'Laugh',
   angry: 'Angry',
-  sleepy: 'Sleepy',
+  sleepy: 'Unimpressed',
   surprised: 'Surprised',
 };
 
