@@ -172,8 +172,21 @@ function tint(source: HTMLCanvasElement, rgb: readonly number[], skin: boolean) 
   return canvas;
 }
 
+function readFaceAtlas(atlas: HTMLImageElement, columns: number) {
+  const cellWidth = atlas.width / columns;
+  const cellHeight = atlas.height / avatarOptions.expression.length;
+
+  return avatarOptions.expression.map((_, row) =>
+    Array.from({ length: columns }, (_, column) =>
+      cleanSprite(atlas, [column * cellWidth, row * cellHeight, cellWidth, cellHeight], false),
+    ),
+  );
+}
+
+const extraFaceAtlases = ['features-kawaii', 'features-compact-oval'] as const;
+
 async function loadArtwork() {
-  const names = [...bodyImages, ...propImages, 'features3d'] as const;
+  const names = [...bodyImages, ...propImages, 'features3d', ...extraFaceAtlases] as const;
   const images = Object.fromEntries(
     await Promise.all(names.map(async name => [name, await loadImage(name)] as const)),
   ) as Record<(typeof names)[number], HTMLImageElement>;
@@ -183,15 +196,13 @@ async function loadArtwork() {
     return [name, cleanSprite(image, [0, 0, image.width, image.height], true)];
   })) as Record<(typeof bodyImages)[number], HTMLCanvasElement>;
 
-  // The feature atlas follows the versioned eye columns and expression rows.
-  const atlas = images.features3d;
-  const cellWidth = atlas.width / avatarOptions.eyes.length;
-  const cellHeight = atlas.height / avatarOptions.expression.length;
-  const features = avatarOptions.expression.map((_, row) =>
-    avatarOptions.eyes.map((_, column) =>
-      cleanSprite(atlas, [column * cellWidth, row * cellHeight, cellWidth, cellHeight], false),
-    ),
-  );
+  // The classic atlas contains the first three eye styles. Each additional
+  // atlas contributes one style with the same expression order and anchors.
+  const faceAtlases = [
+    readFaceAtlas(images.features3d, 3),
+    ...extraFaceAtlases.map(name => readFaceAtlas(images[name], 1)),
+  ];
+  const features = avatarOptions.expression.map((_, row) => faceAtlases.flatMap(atlas => atlas[row]));
 
   const props = Object.fromEntries(Object.entries(propProfiles).map(([id, profile]) => {
     const image = images[profile.image];

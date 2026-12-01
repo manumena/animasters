@@ -102,6 +102,8 @@ const eyeLabels: Record<AvatarConfig['eyes'], string> = {
   oval: 'Oval',
   round: 'Round with iris',
   almond: 'Almond',
+  kawaii: 'Kawaii',
+  'compact-oval': 'Compact oval',
 };
 
 const expressionLabels: Record<AvatarConfig['expression'], string> = {

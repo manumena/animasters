@@ -6,7 +6,7 @@ export const avatarOptions = {
   ],
   hairColor: ['charcoal', 'chestnut', 'copper', 'blonde', 'silver', 'teal', 'blue', 'pink'],
   skin: ['light', 'warm', 'brown', 'deep', 'mint', 'sky', 'lilac', 'rose'],
-  eyes: ['oval', 'round', 'almond'],
+  eyes: ['oval', 'round', 'almond', 'kawaii', 'compact-oval'],
   expression: ['smile', 'neutral', 'laugh', 'angry', 'sleepy', 'surprised'],
   prop: [
     'none', 'straw', 'leaf', 'chopper', 'headphones', 'glasses', 'scarf',

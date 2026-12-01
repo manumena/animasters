@@ -43,6 +43,13 @@ it('creates a room with the grouped avatar choices and displays its shareable co
   await user.click(screen.getByRole('button', { name: 'Face & prop' }));
   expect(screen.queryByRole('button', { name: 'Next hair style' })).not.toBeInTheDocument();
 
+  await user.click(screen.getByRole('button', { name: 'Previous eyes' }));
+  await user.click(screen.getByRole('button', { name: 'Previous expression' }));
+  expect(screen.getByText('Compact oval')).toBeVisible();
+  expect(screen.getByText('Surprised')).toBeVisible();
+  const avatar = { ...defaultAvatar, hair: 'bob', eyes: 'compact-oval', expression: 'surprised' };
+  expect(loadSavedAvatar()).toEqual(avatar);
+
   await user.click(screen.getByRole('button', { name: 'Previous prop' }));
   expect(screen.getByText('Nezuko’s bamboo · Demon Slayer')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Next prop' }));
@@ -51,7 +58,7 @@ it('creates a room with the grouped avatar choices and displays its shareable co
   expect(screen.getByText('Luffy’s straw hat')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Create my room' }));
   expect(await screen.findByRole('heading', { name: 'Your room' })).toBeVisible();
-  expect(enterRoom).toHaveBeenCalledWith('Manu', undefined, { ...defaultAvatar, hair: 'bob', prop: 'straw' });
+  expect(enterRoom).toHaveBeenCalledWith('Manu', undefined, { ...avatar, prop: 'straw' });
   expect(screen.getByText('A7B2')).toBeVisible();
   expect(screen.getByText(/Manu \(you\) · Host/)).toBeVisible();
 });
@@ -68,7 +75,7 @@ it('saves a shuffled avatar and uses it when creating the room', async () => {
     hair: 'high-ponytail',
     hairColor: 'blue',
     skin: 'lilac',
-    eyes: 'almond',
+    eyes: 'kawaii',
     expression: 'sleepy',
     prop: 'dragon-ball-scouter',
   };
